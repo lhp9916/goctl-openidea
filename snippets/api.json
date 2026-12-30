@@ -1,0 +1,113 @@
+{
+  "syntax": {
+    "prefix": ["syntax"],
+    "body": ["syntax = \"v1\"$0"],
+    "description": "syntax declaration"
+  },
+  "import": {
+    "prefix": ["import"],
+    "body": ["import \"$0\""],
+    "description": "import declaration"
+  },
+  "info": {
+    "prefix": ["info"],
+    "body": [
+      "info (",
+      "    title: \"type title here\"",
+      "    desc: \"type desc here\"",
+      "    author: \"type author here\"",
+      "    email: \"type email here\"",
+      "    version: \"type version here\"",
+      ")"
+    ],
+    "description": "info block declaration"
+  },
+  "type": {
+    "prefix": ["type"],
+    "body": ["type (", "    $0", ")"],
+    "description": "type group declaration"
+  },
+  "service": {
+    "prefix": ["service"],
+    "body": [
+      "@server (",
+      "    group: template",
+      ")",
+      "service template {",
+      "    @handler handlerName",
+      "    get /users/:id (request) returns (response)",
+      "}"
+    ],
+    "description": "service declaration"
+  },
+  "handler": {
+    "prefix": ["handler"],
+    "body": ["@handler ${1:handlerName}$0"],
+    "description": "handler declaration"
+  },
+  "get": {
+    "prefix": ["get"],
+    "body": ["get ${1:/path/:id} (${2:request}) returns (${3:response})"],
+    "description": "route get declaration"
+  },
+  "head": {
+    "prefix": ["head"],
+    "body": ["head ${1:/path} (${2:request}) returns (${3:response})"],
+    "description": "route head declaration"
+  },
+  "post": {
+    "prefix": ["post"],
+    "body": ["post ${1:/path} (${2:request}) returns (${3:response})"],
+    "description": "route post declaration"
+  },
+  "put": {
+    "prefix": ["put"],
+    "body": ["put ${1:/path} (${2:request}) returns (${3:response})"],
+    "description": "route put declaration"
+  },
+  "delete": {
+    "prefix": ["delete"],
+    "body": ["delete ${1:/path} (${2:request}) returns (${3:response})"],
+    "description": "route delete declaration"
+  },
+  "connect": {
+    "prefix": ["connect"],
+    "body": ["connect ${1:/path} (${2:request}) returns (${3:response})"],
+    "description": "route connect declaration"
+  },
+  "options": {
+    "prefix": ["options"],
+    "body": ["options ${1:/path} (${2:request}) returns (${3:response})"],
+    "description": "route options declaration"
+  },
+  "trace": {
+    "prefix": ["trace"],
+    "body": ["trace ${1:/path} (${2:request}) returns (${3:response})"],
+    "description": "route trace declaration"
+  },
+  "doc": {
+    "prefix": ["doc", "@doc"],
+    "body": ["@doc \"${1:description}\"$0"],
+    "description": "route documentation"
+  },
+  "json": {
+    "prefix": ["json"],
+    "body": ["`json:\"${1:fieldName}\"`$0"],
+    "description": "json struct tag"
+  },
+  "xml": {
+    "prefix": ["xml"],
+    "body": ["`xml:\"${1:fieldName}\"`$0"],
+    "description": "xml struct tag"
+  },
+  "path": {
+    "prefix": ["path"],
+    "body": ["`path:\"${1:fieldName}\"`$0"],
+    "description": "path struct tag"
+  },
+  "form": {
+    "prefix": ["form"],
+    "body": ["`form:\"${1:fieldName}\"`$0"],
+    "description": "form struct tag"
+  }
+}

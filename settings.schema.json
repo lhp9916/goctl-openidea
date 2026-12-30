@@ -1,0 +1,56 @@
+{
+  "properties": {
+    "style": {
+      "type": "string",
+      "title": "Naming style (--style)",
+      "description": "Default file naming style passed to goctl, for example gozero, goZero, go_zero, GoZero or GOZERO.",
+      "default": "gozero"
+    },
+    "templateSource": {
+      "type": "string",
+      "title": "Template source",
+      "description": "Where goctl reads its code generation templates from.",
+      "presentation": "segmented",
+      "enum": ["default", "local", "git"],
+      "enumOptions": [
+        {
+          "value": "default",
+          "label": "Built-in",
+          "description": "Use the templates bundled with goctl."
+        },
+        {
+          "value": "local",
+          "label": "Local directory",
+          "description": "Use a template directory on this machine (--home)."
+        },
+        {
+          "value": "git",
+          "label": "Git repository",
+          "description": "Use templates from a Git repository (--remote)."
+        }
+      ],
+      "default": "default"
+    },
+    "localTemplateDir": {
+      "type": "string",
+      "title": "Local template directory (--home)",
+      "description": "Absolute path of the template directory. Used when Template source is Local directory.",
+      "default": "",
+      "when": { "key": "templateSource", "equals": "local" }
+    },
+    "gitRemote": {
+      "type": "string",
+      "title": "Git repository (--remote)",
+      "description": "URL of the Git repository with templates. Used when Template source is Git repository.",
+      "default": "",
+      "when": { "key": "templateSource", "equals": "git" }
+    },
+    "gitBranch": {
+      "type": "string",
+      "title": "Git branch (--branch)",
+      "description": "Branch of the template repository. Leave empty for the default branch.",
+      "default": "",
+      "when": { "key": "templateSource", "equals": "git" }
+    }
+  }
+}

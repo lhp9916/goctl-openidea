@@ -1,0 +1,87 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  OPENIDEA_VERSION: "0.1.64"
+  PLUGIN_ID: "gozero.goctl"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Build WebAssembly component
+        run: |
+          cargo build --release --locked --target wasm32-wasip2
+          mkdir -p dist
+          cp target/wasm32-wasip2/release/goctl_openidea.wasm dist/plugin.wasm
+
+      - name: Install openidea-plugin CLI
+        run: |
+          curl -fsSL -o /tmp/openidea-plugin.gz \
+            "https://github.com/l0ng-ai/openidea/releases/download/v${OPENIDEA_VERSION}/openidea-plugin-linux-x86_64.gz"
+          gunzip -c /tmp/openidea-plugin.gz > /usr/local/bin/openidea-plugin
+          chmod +x /usr/local/bin/openidea-plugin
+          openidea-plugin --version
+
+      - name: Validate plugin package
+        run: openidea-plugin check
+
+      - name: Pack plugin package
+        id: pack
+        env:
+          OPENIDEA_SIGNING_KEY: ${{ secrets.OPENIDEA_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' plugin.toml | head -1)
+          OUT="dist/${PLUGIN_ID}-${VERSION}.oiplugin"
+          if [ -n "${OPENIDEA_SIGNING_KEY:-}" ]; then
+            printf '%s' "$OPENIDEA_SIGNING_KEY" > /tmp/publisher.key
+            chmod 600 /tmp/publisher.key
+            PUBLISHER="${PLUGIN_ID%%.*}"
+            openidea-plugin pack . --key /tmp/publisher.key --publisher "$PUBLISHER" --out "$OUT"
+          else
+            openidea-plugin pack . --out "$OUT"
+          fi
+          sha256sum "$OUT" > "${OUT}.sha256"
+          echo "out=${OUT}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oiplugin
+          path: |
+            dist/*.oiplugin
+            dist/*.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.pack.outputs.out }}
+            ${{ steps.pack.outputs.out }}.sha256
+          generate_release_notes: true

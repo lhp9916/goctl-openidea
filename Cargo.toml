@@ -1,0 +1,22 @@
+[package]
+name = "goctl-openidea"
+version = "0.1.0"
+edition = "2024"
+description = "Goctl plugin for OpenIDEA: .api language support and goctl code generation"
+license = "MIT"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+openidea-plugin = { path = "vendor/openidea-plugin" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"

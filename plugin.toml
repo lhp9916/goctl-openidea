@@ -1,0 +1,154 @@
+id = "gozero.goctl"
+name = "Goctl"
+version = "0.1.0"
+description = "First-class go-zero support for OpenIDEA: full .api language support, snippets and goctl code generation for Go HTTP, gRPC/RPC and database model code."
+authors = ["go-zero"]
+homepage = "https://github.com/zeromicro/goctl-intellij"
+license = "MIT"
+change-notes = "0.1.0 — Initial migration of goctl-intellij to OpenIDEA: .api syntax highlighting, diagnostics, go-to-definition, find usages, formatting, snippets, file templates, and the goctl api/rpc/model generators with settings and streamed output."
+categories = ["languages", "tools"]
+icon = "icon.svg"
+engines.openidea = "^1.27"
+wasm = "dist/plugin.wasm"
+activation = ["on-language:api"]
+
+[capabilities]
+required = ["project.read", "process:goctl"]
+optional = ["process:git"]
+
+[capabilities.reasons]
+"project.read" = "Reads imported .api files for diagnostics, go-to-definition, find usages and code generation dialogs."
+"process:goctl" = "Runs the goctl CLI to generate Go HTTP services, RPC services and database model code."
+"process:git" = "Lists remote branches with git ls-remote when the Git template source is used."
+
+[contributes.settings]
+title = "Goctl"
+group = "tools"
+schema = "settings.schema.json"
+
+[[contributes.languages]]
+path = "languages/api.toml"
+
+[[contributes.snippets]]
+language = "api"
+path = "snippets/api.json"
+
+[[contributes.providers]]
+kinds = ["completion", "definition", "diagnostics", "semantic-tokens", "formatting"]
+languages = ["api"]
+
+[[contributes.documentIndexers]]
+extensions = ["api"]
+
+[[contributes.fileTemplates]]
+id = "api-file"
+name = "Api File"
+extension = "api"
+path = "templates/api-file.api"
+
+[[contributes.fileTemplates]]
+id = "api-template"
+name = "Api Template"
+extension = "api"
+path = "templates/api-template.api"
+
+[[contributes.fileIcons]]
+id = "api"
+patterns = ["*.api"]
+icon = "icons/api.svg"
+
+# ── Commands ────────────────────────────────────────────────────────────────
+
+[[contributes.commands]]
+id = "generate-go"
+title = "Go Code (goctl api go)"
+category = "Goctl"
+when = "resourceExtname == .api || editorLangId == api"
+
+[[contributes.commands]]
+id = "generate-rpc"
+title = "RPC Code (goctl rpc protoc)"
+category = "Goctl"
+when = "resourceExtname == .proto || editorLangId == proto"
+
+[[contributes.commands]]
+id = "generate-model"
+title = "Model Code (goctl model ddl)"
+category = "Goctl"
+when = "resourceExtname == .sql || editorLangId == sql"
+
+[[contributes.commands]]
+id = "show-output"
+title = "Goctl: Show Output"
+category = "Goctl"
+
+[[contributes.commands]]
+id = "open-permissions"
+title = "Goctl: Configure Permissions"
+category = "Goctl"
+hidden = true
+
+# ── Menus ───────────────────────────────────────────────────────────────────
+
+[[contributes.menus]]
+menu = "editor.context"
+command = "generate-go"
+submenu = "Generate"
+when = "editorLangId == api || resourceExtname == .api"
+
+[[contributes.menus]]
+menu = "projectView.context"
+command = "generate-go"
+submenu = "Generate"
+when = "resourceExtname == .api"
+
+[[contributes.menus]]
+menu = "editor.context"
+command = "generate-rpc"
+submenu = "Generate"
+when = "editorLangId == proto || resourceExtname == .proto"
+
+[[contributes.menus]]
+menu = "projectView.context"
+command = "generate-rpc"
+submenu = "Generate"
+when = "resourceExtname == .proto"
+
+[[contributes.menus]]
+menu = "editor.context"
+command = "generate-model"
+submenu = "Generate"
+when = "editorLangId == sql || resourceExtname == .sql"
+
+[[contributes.menus]]
+menu = "projectView.context"
+command = "generate-model"
+submenu = "Generate"
+when = "resourceExtname == .sql"
+
+[[contributes.menus]]
+menu = "tools"
+command = "show-output"
+
+# ── Generator dialogs ───────────────────────────────────────────────────────
+
+[[contributes.dialogs]]
+id = "go-gen-dialog"
+title = "Generate Go Code (goctl api go)"
+web = "web/generate.html"
+width = 780
+height = 700
+
+[[contributes.dialogs]]
+id = "rpc-gen-dialog"
+title = "Generate RPC Code (goctl rpc protoc)"
+web = "web/generate.html"
+width = 780
+height = 720
+
+[[contributes.dialogs]]
+id = "model-gen-dialog"
+title = "Generate Model Code (goctl model mysql ddl)"
+web = "web/generate.html"
+width = 780
+height = 740
