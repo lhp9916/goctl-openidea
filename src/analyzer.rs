@@ -10,7 +10,6 @@ use openidea_plugin::providers::{CompletionItem, CompletionKind, Document as Pro
 use openidea_plugin::semantic_tokens::{Document, SemanticToken, TokenKind, TokenModifier};
 use openidea_plugin::{Diagnostic, Location, Position, Range, Severity, host, text};
 
-use crate::lexer::TokKind;
 use crate::parser::{
     self, DataType, Field, KvBlock, ParsedFile, Span, StructType, TypeDecl, TypeRef, collect_refs,
     walk_inline_structs,
@@ -653,14 +652,6 @@ pub fn index_edges(doc_text: &str) -> (Vec<(String, Span)>, Vec<(String, Span)>)
         references.push((index_type_key(&type_ref.name), type_ref.span));
     }
     (definitions, references)
-}
-
-/// Helpers used by hover/tests: the type name at an offset in the current file.
-pub fn type_ref_at(doc: &ProviderDocument, offset: usize, cache: &mut ParseCache) -> Option<TypeRef> {
-    let parsed = cache.parse(&doc.path, &doc.text);
-    collect_refs(&parsed)
-        .into_iter()
-        .find(|r| r.span.start <= offset && offset <= r.span.end && !r.name.is_empty())
 }
 
 /// Exposed for tests: whether `data_type` mentions a user-defined type.

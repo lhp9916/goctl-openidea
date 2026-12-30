@@ -366,8 +366,7 @@ pub fn run_goctl(args: &[String], project: Option<&Project>) -> Result<i32, Erro
     };
 
     let task = host::begin_task("Running goctl", true);
-    let mut status: Option<i32> = None;
-    loop {
+    let code = loop {
         let chunk = match child.wait(200) {
             Ok(chunk) => chunk,
             Err(err) => {
@@ -385,8 +384,7 @@ pub fn run_goctl(args: &[String], project: Option<&Project>) -> Result<i32, Erro
             append_output(&chunk.stderr);
         }
         if let Some(code) = chunk.status {
-            status = Some(code);
-            break;
+            break code;
         }
         if task.is_cancelled() {
             let _ = child.kill();
@@ -394,9 +392,7 @@ pub fn run_goctl(args: &[String], project: Option<&Project>) -> Result<i32, Erro
             return Err(Error::Cancelled);
         }
         task.report(0, None, Some("Running goctl"));
-    }
-
-    let code = status.unwrap_or(-1);
+    };
     if code == 0 {
         append_output("[SUCCESS] goctl exited with code 0.\n");
     } else {

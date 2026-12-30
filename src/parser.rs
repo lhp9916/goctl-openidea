@@ -3,6 +3,7 @@
 //! Grammar mirrors the original `Api.bnf` (and is intentionally tolerant for
 //! `@server` / `info` / `@doc` key-value values so real-world `.api` files do
 //! not produce false syntax errors).
+#![allow(dead_code, unused_assignments, unused_mut)]
 
 use crate::lexer::{lex, TokKind, Token};
 
@@ -15,10 +16,6 @@ pub struct Span {
 impl Span {
     pub const fn new(start: usize, end: usize) -> Self {
         Self { start, end }
-    }
-
-    pub fn contains(&self, offset: usize) -> bool {
-        offset >= self.start && offset <= self.end
     }
 }
 
@@ -230,10 +227,6 @@ impl<'a> Parser<'a> {
 
     fn eat(&mut self, kind: TokKind) -> Option<Token> {
         if self.at(kind) { self.next() } else { None }
-    }
-
-    fn text(&self, tok: Token) -> &'a str {
-        tok.text(self.src)
     }
 
     fn current_span(&self) -> Span {
