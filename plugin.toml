@@ -1,11 +1,11 @@
 id = "gozero.goctl"
 name = "Goctl"
-version = "0.1.1"
-description = "First-class go-zero support for OpenIDEA: full .api language support, snippets and goctl code generation for Go HTTP, gRPC/RPC and database model code."
+version = "0.1.2"
+description = "First-class go-zero support for OpenIDEA: full .api language support, snippets and goctl code generation for Go HTTP, gRPC/RPC and database model code. For Reformat Code, pick Goctl under Settings › Editor › Code Style › Formatter › Plugin Formatters for the api language."
 authors = ["go-zero"]
 homepage = "https://github.com/zeromicro/goctl-intellij"
 license = "MIT"
-change-notes = "0.1.1 — Fixes false duplicate-route errors for paths containing keywords (for example /party/delete) and accepts the optional `struct` keyword in type declarations."
+change-notes = "0.1.2 — Documents how to enable the plugin formatter for the api language (Settings › Editor › Code Style › Formatter › Plugin Formatters)."
 categories = ["languages", "tools"]
 icon = "icon.svg"
 engines.openidea = "^1.27"

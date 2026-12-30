@@ -11,7 +11,7 @@
 | --- | --- |
 | 语法高亮 | 关键字、HTTP 方法、`@server`/`@doc`/`@handler`、字符串、struct tag、注释、路径等 |
 | 词法与语法解析 | 移植原插件 `Api.flex` / `Api.bnf`，实时报告语法错误 |
-| 代码格式化 | 通过 **Reformat Code** 格式化 `.api` 文件：缩进、空格、空行、结构体字段对齐；解析出错时不改动文件 |
+| 代码格式化 | 通过 **Reformat Code** 格式化 `.api` 文件：缩进、空格、空行、结构体字段对齐；解析出错时不改动文件。首次使用需在 **Settings › Editor › Code Style › Formatter › Plugin Formatters** 中把 `api` 设为 **Goctl**（OpenIDEA 默认的 Automatic 只优先找语言服务器，没有 `.api` 语言服务器时会提示 "没有可用的语言服务器"） |
 | 代码折叠 | 折叠 `type (...)`、结构体、`@server (...)`、`info (...)`、`service { ... }` |
 | 注释切换 | 通过语言定义支持 `//` 行注释与 `/* ... */` 块注释 |
 | 结构大纲 | Outline / Breadcrumbs 显示类型、字段、service 与路由 |
