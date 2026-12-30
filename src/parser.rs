@@ -536,6 +536,8 @@ impl<'a> Parser<'a> {
         if let Some(eq) = self.eat(TokKind::Assign) {
             assign_span = Some(eq.kind);
         }
+        // goctl accepts both `type Foo { ... }` and `type Foo struct { ... }`.
+        self.eat(TokKind::Struct);
         let body = self.parse_data_type();
         if body.is_none() {
             self.error_current(format!("Expected a type after '{name}'"));
@@ -918,15 +920,7 @@ impl<'a> Parser<'a> {
         let method_span = Span::new(method_tok.start, method_tok.end);
         let path_start_pos = self.pos;
         while let Some(tok) = self.peek() {
-            if matches!(
-                tok.kind,
-                TokKind::Slash
-                    | TokKind::Colon
-                    | TokKind::Minus
-                    | TokKind::Dot
-                    | TokKind::Ident
-                    | TokKind::Int
-            ) {
+            if is_path_token(tok.kind) {
                 self.next();
             } else {
                 break;
@@ -1007,6 +1001,20 @@ impl<'a> Parser<'a> {
             None
         }
     }
+}
+
+/// Tokens that may appear inside a route path. Keywords such as `delete`,
+/// `get`, `info` or `service` are ordinary path segments when they follow the
+/// HTTP method (the original lexer's `AFTER_HTTP_METHOD` state did the same).
+fn is_path_token(kind: TokKind) -> bool {
+    matches!(
+        kind,
+        TokKind::Slash | TokKind::Colon | TokKind::Minus | TokKind::Dot | TokKind::Ident | TokKind::Int | TokKind::Duration
+    ) || (kind.is_keyword()
+        && !matches!(
+            kind,
+            TokKind::Returns | TokKind::AtServer | TokKind::AtDoc | TokKind::AtHandler | TokKind::Any
+        ))
 }
 
 fn unquote(text: &str) -> String {
@@ -1193,5 +1201,40 @@ service user-api {
     fn reports_syntax_errors() {
         let file = parse("type Broken { Name }\nservice {\n  @handler\n}\n");
         assert!(!file.errors.is_empty());
+    }
+
+    #[test]
+    fn keyword_path_segments_stay_part_of_the_route() {
+        let src = r#"@server (
+    prefix: college/v1
+    group: party
+)
+service college {
+    @doc "delete record"
+    @handler partyDelete
+    post /party/delete (PartyDeleteReq) returns (PartyDeleteResp)
+    @handler infoList
+    get /info/get/type (Req) returns (Resp)
+}
+"#;
+        let file = parse(src);
+        assert!(file.errors.is_empty(), "{:?}", file.errors);
+        assert_eq!(file.services.len(), 1);
+        let items = &file.services[0].items;
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].route.as_ref().unwrap().path, "/party/delete");
+        assert_eq!(items[1].route.as_ref().unwrap().path, "/info/get/type");
+    }
+
+    #[test]
+    fn accepts_struct_keyword_in_type_declarations() {
+        let src = "type (\n    Req struct {\n        Id int64 `json:\"id\"`\n    }\n)\n";
+        let file = parse(src);
+        assert!(file.errors.is_empty(), "{:?}", file.errors);
+        let body = file.types[0].body.as_ref().unwrap();
+        match body {
+            DataType::Struct(st) => assert_eq!(st.fields.len(), 1),
+            other => panic!("expected struct, got {other:?}"),
+        }
     }
 }

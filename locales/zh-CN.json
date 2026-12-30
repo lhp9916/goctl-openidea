@@ -1,6 +1,7 @@
 {
   "First-class go-zero support for OpenIDEA: full .api language support, snippets and goctl code generation for Go HTTP, gRPC/RPC and database model code.": "为 OpenIDEA 提供一流的 go-zero 支持：完整的 .api 语言体验、Live 模板/代码片段，以及基于 goctl 的 Go HTTP、gRPC/RPC 与数据库 Model 代码生成。",
   "0.1.0 — Initial migration of goctl-intellij to OpenIDEA: .api syntax highlighting, diagnostics, go-to-definition, find usages, formatting, snippets, file templates, and the goctl api/rpc/model generators with settings and streamed output.": "0.1.0 — 将 goctl-intellij 迁移到 OpenIDEA：.api 语法高亮、实时诊断、跳转到定义、查找引用、格式化、代码片段、新建文件模板，以及带设置页和流式输出的 goctl api/rpc/model 代码生成。",
+  "0.1.1 — Fixes false duplicate-route errors for paths containing keywords (for example /party/delete) and accepts the optional `struct` keyword in type declarations.": "0.1.1 — 修复路径包含关键字（如 /party/delete）时的重复路由误报，并支持类型声明中的可选 `struct` 关键字。",
   "Reads imported .api files for diagnostics, go-to-definition, find usages and code generation dialogs.": "读取被 import 的 .api 文件，用于诊断、跳转到定义、查找引用以及代码生成对话框。",
   "Runs the goctl CLI to generate Go HTTP services, RPC services and database model code.": "运行 goctl 命令行工具，生成 Go HTTP 服务、RPC 服务和数据库 Model 代码。",
   "Lists remote branches with git ls-remote when the Git template source is used.": "在使用 Git 模板来源时，通过 git ls-remote 拉取远程分支列表。",

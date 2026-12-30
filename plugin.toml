@@ -1,11 +1,11 @@
 id = "gozero.goctl"
 name = "Goctl"
-version = "0.1.0"
+version = "0.1.1"
 description = "First-class go-zero support for OpenIDEA: full .api language support, snippets and goctl code generation for Go HTTP, gRPC/RPC and database model code."
 authors = ["go-zero"]
 homepage = "https://github.com/zeromicro/goctl-intellij"
 license = "MIT"
-change-notes = "0.1.0 — Initial migration of goctl-intellij to OpenIDEA: .api syntax highlighting, diagnostics, go-to-definition, find usages, formatting, snippets, file templates, and the goctl api/rpc/model generators with settings and streamed output."
+change-notes = "0.1.1 — Fixes false duplicate-route errors for paths containing keywords (for example /party/delete) and accepts the optional `struct` keyword in type declarations."
 categories = ["languages", "tools"]
 icon = "icon.svg"
 engines.openidea = "^1.27"

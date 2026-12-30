@@ -489,28 +489,34 @@ pub fn diagnostics(doc: &DiagDocument, cache: &mut ParseCache) -> Vec<Diagnostic
         }
     }
 
-    // Unresolved type references.
+    // Unresolved type references. Leaf `.api` fragments (no imports and no
+    // service blocks) commonly use types declared in sibling files that the
+    // root file imports, so only report these when the file is self-contained
+    // or defines routes.
+    let report_unresolved = !parsed.imports.is_empty() || !parsed.services.is_empty();
     let mut known_types: HashSet<&str> = HashSet::new();
-    for entry in &ws.entries {
-        for decl in &entry.parsed.types {
-            if !decl.name.is_empty() {
-                known_types.insert(decl.name.as_str());
+    if report_unresolved {
+        for entry in &ws.entries {
+            for decl in &entry.parsed.types {
+                if !decl.name.is_empty() {
+                    known_types.insert(decl.name.as_str());
+                }
             }
         }
-    }
-    for type_ref in collect_refs(parsed) {
-        if type_ref.name.is_empty() || is_primitive(&type_ref.name) {
-            continue;
-        }
-        if !known_types.contains(type_ref.name.as_str()) {
-            out.push(
-                Diagnostic::new(
-                    to_range(text, type_ref.span),
-                    Severity::Error,
-                    format!("Unresolved type: '{}'", type_ref.name),
-                )
-                .code("unresolved-type"),
-            );
+        for type_ref in collect_refs(parsed) {
+            if type_ref.name.is_empty() || is_primitive(&type_ref.name) {
+                continue;
+            }
+            if !known_types.contains(type_ref.name.as_str()) {
+                out.push(
+                    Diagnostic::new(
+                        to_range(text, type_ref.span),
+                        Severity::Error,
+                        format!("Unresolved type: '{}'", type_ref.name),
+                    )
+                    .code("unresolved-type"),
+                );
+            }
         }
     }
 
@@ -772,6 +778,22 @@ type ( Req {} Resp {} )
         assert!(messages.iter().any(|m| m.contains("Circular import detected")), "{messages:?}");
         assert!(messages.iter().any(|m| m.contains("Duplicate route: 'get:/user/list'")), "{messages:?}");
         assert!(messages.iter().any(|m| m.contains("Duplicate handler: 'user:one'")), "{messages:?}");
+    }
+
+    #[test]
+    fn leaf_type_fragments_do_not_report_sibling_types_as_unresolved() {
+        let _host = MockHost::install().with_capabilities(&["project.read"]);
+        let mut cache = ParseCache::default();
+        let fragment = doc("/p/party.api", "type Party {\n    Extra DictOption\n}\n");
+        let diags = diagnostics(&fragment, &mut cache);
+        assert!(diags.is_empty(), "{diags:?}");
+
+        let root = doc(
+            "/p/college.api",
+            "type Req {\n    Extra Missing\n}\n@server (group: x)\nservice api {\n    @handler h\n    get /x (Req)\n}\n",
+        );
+        let diags = diagnostics(&root, &mut cache);
+        assert!(diags.iter().any(|d| d.message.contains("Unresolved type: 'Missing'")), "{diags:?}");
     }
 
     #[test]

@@ -1,10 +1,10 @@
 //! Goctl plugin for OpenIDEA: `.api` language support and goctl code generation.
 
-mod analyzer;
+pub mod analyzer;
 mod formatter;
 mod generator;
 mod lexer;
-mod parser;
+pub mod parser;
 mod syntax;
 
 use std::collections::HashMap;
